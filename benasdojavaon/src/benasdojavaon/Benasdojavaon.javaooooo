@@ -1,0 +1,142 @@
+/import java.util.*;
+
+public class Estudante {
+    private String nome;
+    private int matricula;
+    private Map<Disciplina, List<Double>> notasPorDisciplina = new HashMap<>();
+
+    public Estudante(String nome, int matricula) {
+        this.nome = nome;
+        this.matricula = matricula;
+    }
+
+    public void adicionarNota(Disciplina disciplina, double nota) {
+        notasPorDisciplina.putIfAbsent(disciplina, new ArrayList<>());
+        notasPorDisciplina.get(disciplina).add(nota);
+    }
+
+    public double calcularMedia(Disciplina disciplina) {
+        List<Double> notas = notasPorDisciplina.get(disciplina);
+        if (notas == null || notas.isEmpty()) return 0.0;
+        double soma = 0;
+        for (double nota : notas) soma += nota;
+        return soma / notas.size();
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public int getMatricula() {
+        return matricula;
+    }
+
+    public Map<Disciplina, List<Double>> getNotasPorDisciplina() {
+        return notasPorDisciplina;
+    }
+
+    @Override
+    public String toString() {
+        return nome + " (Matrícula: " + matricula + ")";
+    }
+}
+import java.util.*;
+
+public class Professor {
+    private String nome;
+    private List<Disciplina> disciplinas = new ArrayList<>();
+
+    public Professor(String nome) {
+        this.nome = nome;
+    }
+
+    public void adicionarDisciplina(Disciplina disciplina) {
+        disciplinas.add(disciplina);
+    }
+
+    public List<Disciplina> getDisciplinas() {
+        return disciplinas;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    @Override
+    public String toString() {
+        return nome;
+    }
+}
+import java.util.*;
+
+public class Disciplina {
+    private String nome;
+    private Professor professor;
+    private List<Estudante> estudantes = new ArrayList<>();
+
+    public Disciplina(String nome, Professor professor) {
+        this.nome = nome;
+        this.professor = professor;
+        professor.adicionarDisciplina(this);
+    }
+
+    public void matricularEstudante(Estudante estudante) {
+        estudantes.add(estudante);
+    }
+
+    public List<Estudante> getEstudantes() {
+        return estudantes;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public Professor getProfessor() {
+        return professor;
+    }
+
+    @Override
+    public String toString() {
+        return nome;
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        // Criando professores
+        Professor profAna = new Professor("Ana Souza");
+        Professor profCarlos = new Professor("Carlos Lima");
+
+        // Criando disciplinas
+        Disciplina poo = new Disciplina("Programação Orientada a Objetos", profAna);
+        Disciplina ed = new Disciplina("Estrutura de Dados", profCarlos);
+
+        // Criando estudantes
+        Estudante aluno1 = new Estudante("João Silva", 101);
+        Estudante aluno2 = new Estudante("Maria Oliveira", 102);
+
+        // Matriculando estudantes
+        poo.matricularEstudante(aluno1);
+        poo.matricularEstudante(aluno2);
+        ed.matricularEstudante(aluno1);
+
+        // Adicionando notas
+        aluno1.adicionarNota(poo, 8.0);
+        aluno1.adicionarNota(poo, 9.0);
+        aluno2.adicionarNota(poo, 7.5);
+
+        aluno1.adicionarNota(ed, 6.0);
+        aluno1.adicionarNota(ed, 7.0);
+
+        // Exibindo médias
+        System.out.println("Média de João em POO: " + aluno1.calcularMedia(poo));
+        System.out.println("Média de João em ED: " + aluno1.calcularMedia(ed));
+        System.out.println("Média de Maria em POO: " + aluno2.calcularMedia(poo));
+
+        // Listar disciplinas de um professor
+        System.out.println("\nDisciplinas ministradas por " + profAna.getNome() + ":");
+        for (Disciplina d : profAna.getDisciplinas()) {
+            System.out.println("- " + d.getNome());
+        }
+    }
+}
